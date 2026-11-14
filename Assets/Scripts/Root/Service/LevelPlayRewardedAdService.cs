@@ -9,7 +9,7 @@ using VContainer;
 using Unity.Services.LevelPlay;
 #endif
 #if UNITY_IOS && !UNITY_EDITOR
-using Unity.Advertisements.IosSupport;
+using Unity.Advertisement.IosSupport;
 #endif
 
 namespace Root.Service

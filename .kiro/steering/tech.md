@@ -84,5 +84,9 @@ Fade シーンを加算ロードし FadeOut → ターゲットロード → Fad
 - 全体が `#if UNITY_IOS` 内のため Android ターゲット中はコンパイルされない。変更したら iOS へ切り替えて確認する
 - Android の `com.google.android.gms.permission.AD_ID` は `play-services-ads-identifier` の AAR から自動マージされる
 
+### iOS Build (Xcode / CocoaPods)
+- 署名 (自動署名 + Team ID) や Pods の設定は Unity 側 (Player Settings・ビルド後処理) に置く。生成された Xcode プロジェクトを直しても、Replace ビルドで消える
+- Pods の Deployment Target は `Assets/Editor/PodsDeploymentTargetPostProcessor.cs` が Podfile へ `post_install` を追記し、Target minimum iOS Version まで引き上げる (広告 SDK の podspec は 10〜13 を指定し、Xcode 27 は 15 未満をエラーにする)。EDM4U は order 40 で Podfile を生成し、50 で pod install するので、45 で差し込む。CocoaPods は `post_install` を 1 つしか許さないため、Podfile へ別の hook が要るときもこのファイルに足す
+
 ---
 _標準とパターンのみ記す。依存関係の網羅や実装スナップショットは書かない_

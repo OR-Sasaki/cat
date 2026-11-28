@@ -1,5 +1,7 @@
+using System;
 using System.Linq;
 using Home.State;
+using Root.Manager;
 using Root.Service;
 using Root.State;
 using UnityEngine;
@@ -9,14 +11,14 @@ using VContainer.Unity;
 namespace Home.Service
 {
     /// IsoGridの状態をUserStateとPlayerPrefsに保存するサービス
-    public class IsoGridSaveService : IStartable, System.IDisposable
+    public class IsoGridSaveService : IStartable, IDisposable
     {
         readonly HomeState _homeState;
         readonly IsoGridState _isoGridState;
         readonly UserState _userState;
         readonly PlayerPrefsService _playerPrefsService;
         readonly RoomBaseState _roomBaseState;
-        readonly Root.Manager.AppLifecycleManager _appLifecycleManager;
+        readonly AppLifecycleManager _appLifecycleManager;
         readonly IsoDragService _isoDragService;
 
         [Inject]
@@ -26,7 +28,7 @@ namespace Home.Service
             UserState userState,
             PlayerPrefsService playerPrefsService,
             RoomBaseState roomBaseState,
-            Root.Manager.AppLifecycleManager appLifecycleManager,
+            AppLifecycleManager appLifecycleManager,
             IsoDragService isoDragService)
         {
             _homeState = homeState;
@@ -47,6 +49,7 @@ namespace Home.Service
         public void Dispose()
         {
             _homeState.OnStateChange.RemoveListener(OnStateChange);
+            // アプリ終了時は Root 側が先に破棄されていることがある
             if (_appLifecycleManager != null)
             {
                 _appLifecycleManager.Suspending -= OnSuspending;

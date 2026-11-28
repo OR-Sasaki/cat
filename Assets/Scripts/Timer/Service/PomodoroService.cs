@@ -139,12 +139,15 @@ namespace Timer.Service
         public void RequestFlush()
         {
             Flush();
+            _playerPrefsService.Flush();
         }
 
         /// アプリがバックグラウンドへ遷移した。集中時間を記録に確定し、復帰時の経過計算用に時刻を控える
         public void NotifyEnteredBackground()
         {
             Flush();
+            // MonoBehaviour 間のコールバック順は保証されず、AppLifecycleManager の保存が先に走り得るため、ここでもディスクへ確定する
+            _playerPrefsService.Flush();
 
             if (!_isRunning || _state.IsPaused) return;
             _backgroundedAt = _clock.UtcNow;

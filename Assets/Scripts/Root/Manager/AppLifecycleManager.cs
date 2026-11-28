@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using Root.Service;
 using UnityEngine;
 using VContainer;
@@ -18,6 +19,9 @@ namespace Root.Manager
     {
         PlayerPrefsService? _playerPrefsService;
 
+        /// バックグラウンド遷移 / 終了時、PlayerPrefs をディスクへ書き出す前に発火する。購読側が未保存の状態を書き込むために使う
+        public event Action? Suspending;
+
         [Inject]
         public void Construct(PlayerPrefsService playerPrefsService)
         {
@@ -28,13 +32,33 @@ namespace Root.Manager
         {
             if (!pause) return;
 
+            FireSuspending();
             _playerPrefsService?.Flush();
         }
 
         /// 正常終了時は Unity 側でも書き出されるが、Flush は冪等なので保険として呼ぶ
         void OnApplicationQuit()
         {
+            FireSuspending();
             _playerPrefsService?.Flush();
+        }
+
+        void FireSuspending()
+        {
+            var handlers = Suspending;
+            if (handlers == null) return;
+
+            foreach (var handler in handlers.GetInvocationList())
+            {
+                try
+                {
+                    ((Action)handler)();
+                }
+                catch (Exception e)
+                {
+                    Debug.LogError($"[AppLifecycleManager] {e.Message}\n{e.StackTrace}");
+                }
+            }
         }
     }
 }

@@ -9,13 +9,14 @@ using VContainer.Unity;
 namespace Home.Service
 {
     /// IsoGridの状態をUserStateとPlayerPrefsに保存するサービス
-    public class IsoGridSaveService : IStartable
+    public class IsoGridSaveService : IStartable, System.IDisposable
     {
         readonly HomeState _homeState;
         readonly IsoGridState _isoGridState;
         readonly UserState _userState;
         readonly PlayerPrefsService _playerPrefsService;
         readonly RoomBaseState _roomBaseState;
+        readonly Root.Manager.AppLifecycleManager _appLifecycleManager;
 
         [Inject]
         public IsoGridSaveService(
@@ -23,18 +24,38 @@ namespace Home.Service
             IsoGridState isoGridState,
             UserState userState,
             PlayerPrefsService playerPrefsService,
-            RoomBaseState roomBaseState)
+            RoomBaseState roomBaseState,
+            Root.Manager.AppLifecycleManager appLifecycleManager)
         {
             _homeState = homeState;
             _isoGridState = isoGridState;
             _userState = userState;
             _playerPrefsService = playerPrefsService;
             _roomBaseState = roomBaseState;
+            _appLifecycleManager = appLifecycleManager;
         }
 
         public void Start()
         {
             _homeState.OnStateChange.AddListener(OnStateChange);
+            _appLifecycleManager.Suspending += OnSuspending;
+        }
+
+        public void Dispose()
+        {
+            _homeState.OnStateChange.RemoveListener(OnStateChange);
+            if (_appLifecycleManager != null)
+            {
+                _appLifecycleManager.Suspending -= OnSuspending;
+            }
+        }
+
+        void OnSuspending()
+        {
+            if (_homeState.Current == HomeState.State.Redecorate)
+            {
+                Save();
+            }
         }
 
         void OnStateChange(HomeState.State previous, HomeState.State current)

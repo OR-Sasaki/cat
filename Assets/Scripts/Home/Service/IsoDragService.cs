@@ -332,6 +332,8 @@ namespace Home.Service
             var snapPos = grid.LocalGridToWorld(footprintStart + pivotGridPosition);
             _currentIsoDraggableView.SetPosition(snapPos);
             _currentIsoDraggableView.SetCurrentFragmentedGrid(grid);
+            _currentIsoDraggableView.SetSortingOrder(
+                IsoDraggableView.CalculateFragmentedSortingOrder(footprintStart, footprintSize));
         }
 
         void PlaceOnFloor(Vector2Int footprintStart)

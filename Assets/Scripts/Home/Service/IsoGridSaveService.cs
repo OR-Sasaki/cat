@@ -17,6 +17,7 @@ namespace Home.Service
         readonly PlayerPrefsService _playerPrefsService;
         readonly RoomBaseState _roomBaseState;
         readonly Root.Manager.AppLifecycleManager _appLifecycleManager;
+        readonly IsoDragService _isoDragService;
 
         [Inject]
         public IsoGridSaveService(
@@ -25,7 +26,8 @@ namespace Home.Service
             UserState userState,
             PlayerPrefsService playerPrefsService,
             RoomBaseState roomBaseState,
-            Root.Manager.AppLifecycleManager appLifecycleManager)
+            Root.Manager.AppLifecycleManager appLifecycleManager,
+            IsoDragService isoDragService)
         {
             _homeState = homeState;
             _isoGridState = isoGridState;
@@ -33,6 +35,7 @@ namespace Home.Service
             _playerPrefsService = playerPrefsService;
             _roomBaseState = roomBaseState;
             _appLifecycleManager = appLifecycleManager;
+            _isoDragService = isoDragService;
         }
 
         public void Start()
@@ -54,6 +57,7 @@ namespace Home.Service
         {
             if (_homeState.Current == HomeState.State.Redecorate)
             {
+                _isoDragService.CancelActiveDrag();
                 Save();
             }
         }

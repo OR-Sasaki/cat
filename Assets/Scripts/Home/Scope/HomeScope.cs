@@ -65,6 +65,7 @@ namespace Home.Scope
             builder.Register<IsoInputService>(Lifetime.Scoped).AsImplementedInterfaces().AsSelf();
             builder.Register<RedecorateTinyService>(Lifetime.Scoped).AsImplementedInterfaces().AsSelf();
             builder.Register<RedecorateCameraService>(Lifetime.Scoped).AsImplementedInterfaces().AsSelf();
+            builder.Register<IsoDragService>(Lifetime.Scoped).AsImplementedInterfaces().AsSelf();
 
             // EntryPoint
             builder.RegisterEntryPoint<OutfitAssetStarter>();
@@ -75,7 +76,6 @@ namespace Home.Scope
             builder.RegisterEntryPoint<RedecorateScrollerService>();
             builder.RegisterEntryPoint<HomeViewService>();
             builder.RegisterEntryPoint<CharacterOutfitStarter>();
-            builder.RegisterEntryPoint<IsoDragService>();
             builder.RegisterEntryPoint<IsoGridLoadService>();
             builder.RegisterEntryPoint<IsoGridSaveService>();
         }

@@ -186,6 +186,29 @@ namespace Home.Service
             _currentIsoDraggableView = null;
         }
 
+        /// ドラッグ中の家具をドラッグ開始位置へ戻して中断する。ドラッグ中でなければ何もしない
+        public void CancelActiveDrag()
+        {
+            if (_currentIsoDraggableView == null) return;
+
+            _redecorateCameraService.OnFurnitureDragEnd();
+            _furnitureStowService.OnFurnitureDragEnd();
+            _gridPreviewService.OnFurnitureDragEnd();
+
+            // 配置不可の落下先にすると End*Drag がドラッグ開始位置へ戻す
+            _currentDropTarget = default;
+            if (_currentIsoDraggableView.IsWallPlacement)
+            {
+                EndWallDrag();
+            }
+            else
+            {
+                EndFloorDrag();
+            }
+
+            _currentIsoDraggableView = null;
+        }
+
         /// ドラッグ開始
         void BeginDrag(Vector3 worldPos)
         {
@@ -309,6 +332,8 @@ namespace Home.Service
             var snapPos = grid.LocalGridToWorld(footprintStart + pivotGridPosition);
             _currentIsoDraggableView.SetPosition(snapPos);
             _currentIsoDraggableView.SetCurrentFragmentedGrid(grid);
+            _currentIsoDraggableView.SetSortingOrder(
+                IsoDraggableView.CalculateFragmentedSortingOrder(footprintStart, footprintSize));
         }
 
         void PlaceOnFloor(Vector2Int footprintStart)
